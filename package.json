@@ -8,12 +8,16 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest",
+    "test:run": "vitest run"
   },
   "dependencies": {
     "axios": "^1.16.0",
+    "better-result": "^2.9.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
+    "ts-pattern": "^5.9.0",
+    "use-effect-reducer": "^0.7.0",
     "zod": "^4.4.2"
   },
   "devDependencies": {

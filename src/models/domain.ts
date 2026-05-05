@@ -6,9 +6,10 @@ export const MealId = z.string();
 export type MealId = z.infer<typeof MealId>;
 
 export const IngredientName = z.string(); // "Chicken" | "Doner Meat" | "Egg White" | "Eggs" ... 917 possible entries
+export type IngredientName = z.infer<typeof IngredientName>;
 
-const Area = z.string(); // Italian | Iranian etc.
-type Area = z.infer<typeof Area>;
+export const Area = z.string(); // Italian | Iranian etc.
+export type Area = z.infer<typeof Area>;
 
 const Country = z.string(); // Italy | Iran etc
 type Country = z.infer<typeof Country>;
