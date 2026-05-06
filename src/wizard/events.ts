@@ -1,4 +1,5 @@
 import { Area, IngredientName, type Meal, type MealDetail } from "../models/domain";
+import type { AppError } from "../models/errors";
 
 export type WizardEvent =
   // ---- user-initiated ---
@@ -16,6 +17,6 @@ export type WizardEvent =
   | { type: "DISLIKE" }
   // ---- effect-completion
   | { type: "POOL_OK"; pool: Meal[] }
-  | { type: "POOL_ERR" } // TODO: handle with AppError type
+  | { type: "POOL_ERR"; cause: AppError }
   | { type: "DETAIL_OK"; detail: MealDetail }
-  | { type: "DETAIL_ERR" }; // TODO: handle with AppError type
+  | { type: "DETAIL_ERR"; cause: AppError };

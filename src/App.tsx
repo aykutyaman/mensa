@@ -1,22 +1,71 @@
-import { useState } from "react";
-
 import reactLogo from "./assets/react.svg";
 
 import viteLogo from "./assets/vite.svg";
-import heroImg from "./assets/hero.png";
 
 import "./App.css";
+import { useEffectReducer } from "use-effect-reducer";
+import { reducer } from "./wizard/reducer";
+import { filterByMainIngredient, lookupById } from "./api";
+import { match } from "ts-pattern";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const [state, dispatch] = useEffectReducer(
+    reducer,
+    { kind: "CuisineSelection" },
+    {
+      fetchPool: (_state, effect, dispatch) => {
+        let cancelled = false;
+        filterByMainIngredient(effect.ingredient).then((request) => {
+          request.match({
+            ok: (meals) => {
+              const pool = meals.filter((m) => m.area === effect.area);
+              if (!cancelled && pool.length > 0) dispatch({ type: "POOL_OK", pool });
+            },
+            err: (error) => {
+              if (!cancelled) dispatch({ type: "POOL_ERR", cause: error });
+            },
+          });
+        });
+
+        return () => {
+          cancelled = true;
+        };
+      },
+      fetchDetail: (_state, effect, dispatch) => {
+        let cancelled = false;
+        lookupById(effect.id).then((request) => {
+          request.match({
+            ok: (mealDetail) => {
+              if (!cancelled) dispatch({ type: "DETAIL_OK", detail: mealDetail! });
+            },
+            err: (error) => {
+              if (!cancelled) dispatch({ type: "DETAIL_ERR", cause: error });
+            },
+          });
+        });
+
+        return () => {
+          cancelled = true;
+        };
+      },
+      persistLike: (_state, _effect, _dispatch) => {},
+      persistDislike: (_state, _effect, _dispatch) => {},
+    },
+  );
+  console.log({ state });
 
   return (
     <>
       <section id="center">
         <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+          {match(state)
+            .with({ kind: "CuisineSelection" }, () => <div>Cusine Selection</div>)
+            .with({ kind: "IngredientSelection" }, () => <div>Ingredient Selection</div>)
+            .with({ kind: "FetchingPool" }, () => <div>loading...</div>)
+            .with({ kind: "FetchingDetail" }, () => <div>loading...</div>)
+            .with({ kind: "RecipeRecommendation" }, () => <div>Recommendation</div>)
+            .with({ kind: "Failure" }, () => <div>Failure</div>)
+            .otherwise(() => null)}
         </div>
         <div>
           <h1>Get started</h1>
@@ -27,9 +76,50 @@ function App() {
         <button
           type="button"
           className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={() => {
+            dispatch({
+              type: "PICK_AREA",
+              area: "Italian",
+            });
+          }}
         >
-          Count is {count}
+          PICK AREA
+        </button>
+        <button
+          type="button"
+          className="counter"
+          onClick={() => {
+            dispatch({
+              type: "PICK_INGREDIENT",
+              ingredient: "Chicken",
+            });
+          }}
+        >
+          PICK IGREDIENT
+        </button>
+
+        <button
+          type="button"
+          className="counter"
+          onClick={() => {
+            dispatch({
+              type: "NEXT",
+            });
+          }}
+        >
+          NEXT
+        </button>
+
+        <button
+          type="button"
+          className="counter"
+          onClick={() => {
+            dispatch({
+              type: "RECOMMEND",
+            });
+          }}
+        >
+          RECOMMEND
         </button>
       </section>
 

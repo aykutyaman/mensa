@@ -15,7 +15,7 @@ export const listAllIngredients = createApi({
 
 export const filterByMainIngredient = createApi({
   method: "get",
-  url: (ingredientName) => `/filter.php?i=${encodeURIComponent(ingredientName)}`,
+  url: (ingredientName) => `/afilter.php?i=${encodeURIComponent(ingredientName)}`,
   input: model.FilterByMainIngredientInput,
   output: model.FilterByMainIngredientOutput,
 });

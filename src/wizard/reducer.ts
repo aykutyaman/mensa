@@ -67,6 +67,14 @@ export const fetchingPool = (state: FetchingPool, event: WizardEvent) => {
         shownIds: new Set<MealId>([recipe.value.id]),
       };
     })
+    .with({ type: "POOL_ERR" }, (e) => {
+      return {
+        kind: "Failure",
+        area: state.area,
+        ingredient: state.ingredient,
+        cause: e.cause,
+      };
+    })
     .otherwise(() => state);
 };
 
@@ -82,6 +90,12 @@ export const fetchingDetail = (
       pool: state.pool,
       shown: e.detail,
       shownIds: state.shownIds.add(e.detail.id),
+    }))
+    .with({ type: "DETAIL_ERR" }, (e) => ({
+      kind: "Failure",
+      area: state.area,
+      ingredient: state.ingredient,
+      cause: e.cause,
     }))
     .otherwise(() => state);
 };
