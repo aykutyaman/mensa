@@ -13,10 +13,13 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@fontsource/poppins": "^5.2.7",
+    "@tailwindcss/vite": "^4.2.4",
     "axios": "^1.16.0",
     "better-result": "^2.9.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
+    "tailwindcss": "^4.2.4",
     "ts-pattern": "^5.9.0",
     "use-effect-reducer": "^0.7.0",
     "zod": "^4.4.2"
