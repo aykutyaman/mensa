@@ -135,6 +135,22 @@ export type MealDetail = {
   ingredients: { name: string; measure: string }[];
 };
 
+export const HistoryEntry = z.object({
+  mealId: MealId,
+  title: z.string(),
+  image: z.url(),
+  timestamp: z.number(),
+  inputs: z.object({ area: Area, ingredient: IngredientName }),
+  liked: z.boolean(),
+});
+export type HistoryEntry = z.infer<typeof HistoryEntry>;
+
+export const HistoryEntryDraft = HistoryEntry.omit({ timestamp: true });
+export type HistoryEntryDraft = z.infer<typeof HistoryEntryDraft>;
+
+export const History = z.array(HistoryEntry);
+export type History = z.infer<typeof History>;
+
 //------------------ ADAPTERS (raw -> domain) -----------------
 
 export const adaptCuisine = (raw: RawCuisine): Cuisine => ({

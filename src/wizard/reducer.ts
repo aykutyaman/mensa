@@ -7,12 +7,25 @@ import type {
   CuisineSelection,
   FetchingPool,
   FetchingDetail,
+  RecipeRecommendation,
+  Failure,
 } from "./state";
 import type { WizardEffect } from "./effects";
 import { selectRecipe } from "../utils/select-recipe";
-import type { MealId } from "../models/domain";
+import type { HistoryEntryDraft, MealId } from "../models/domain";
 
 type Exec = EffectReducerExec<WizardState, WizardEvent, WizardEffect>;
+
+const makeEntryDraft = (
+  state: RecipeRecommendation,
+  liked: boolean,
+): HistoryEntryDraft => ({
+  liked,
+  image: state.shown.image,
+  inputs: { area: state.area, ingredient: state.ingredient },
+  mealId: state.shown.id,
+  title: state.shown.title,
+});
 
 const cuisineSelection = (state: CuisineSelection, event: WizardEvent): WizardState =>
   match<WizardEvent, WizardState>(event)
@@ -29,7 +42,11 @@ const cuisineSelection = (state: CuisineSelection, event: WizardEvent): WizardSt
     }))
     .otherwise(() => state);
 
-const ingredientSelection = (state: IngredientSelection, event: WizardEvent) =>
+const ingredientSelection = (
+  state: IngredientSelection,
+  event: WizardEvent,
+  exec: Exec,
+): WizardState =>
   match<WizardEvent, WizardState>(event)
     .with({ type: "PICK_INGREDIENT" }, (e) => ({
       kind: "IngredientSelection",
@@ -38,6 +55,7 @@ const ingredientSelection = (state: IngredientSelection, event: WizardEvent) =>
     }))
     .with({ type: "RECOMMEND" }, () => {
       if (state.ingredient === undefined) return state;
+      exec({ type: "fetchPool", area: state.area, ingredient: state.ingredient });
       return {
         kind: "FetchingPool",
         area: state.area,
@@ -46,10 +64,11 @@ const ingredientSelection = (state: IngredientSelection, event: WizardEvent) =>
     })
     .otherwise(() => state);
 
-export const fetchingPool = (state: FetchingPool, event: WizardEvent) => {
+export const fetchingPool = (state: FetchingPool, event: WizardEvent, exec: Exec) => {
   return match<WizardEvent, WizardState>(event)
     .with({ type: "POOL_OK" }, (e) => {
-      const recipe = selectRecipe(e.pool, new Set());
+      const pool = e.pool.filter((item) => item.area === state.area);
+      const recipe = selectRecipe(pool, new Set());
       if (recipe.isErr()) {
         return {
           kind: "Failure",
@@ -58,12 +77,13 @@ export const fetchingPool = (state: FetchingPool, event: WizardEvent) => {
           cause: recipe.error,
         };
       }
+      exec({ type: "fetchDetail", id: recipe.value.id });
       return {
         kind: "FetchingDetail",
         area: state.area,
         ingredient: state.ingredient,
         chosenMealId: recipe.value.id,
-        pool: e.pool,
+        pool: pool,
         shownIds: new Set<MealId>([recipe.value.id]),
       };
     })
@@ -89,7 +109,7 @@ export const fetchingDetail = (
       ingredient: state.ingredient,
       pool: state.pool,
       shown: e.detail,
-      shownIds: state.shownIds.add(e.detail.id),
+      shownIds: new Set([...state.shownIds, e.detail.id]),
     }))
     .with({ type: "DETAIL_ERR" }, (e) => ({
       kind: "Failure",
@@ -100,31 +120,72 @@ export const fetchingDetail = (
     .otherwise(() => state);
 };
 
-const transition = (state: WizardState, event: WizardEvent): WizardState => {
-  return match(state)
-    .with({ kind: "CuisineSelection" }, (s) => cuisineSelection(s, event))
-    .with({ kind: "IngredientSelection" }, (s) => ingredientSelection(s, event))
-    .with({ kind: "FetchingPool" }, (s) => fetchingPool(s, event))
-    .with({ kind: "FetchingDetail" }, (s) => fetchingDetail(s, event))
-    .otherwise(() => state);
-};
-
-const runEntryEffects = (state: WizardState, exec: Exec): void => {
-  match(state)
-    .with({ kind: "FetchingPool" }, (s) => {
-      exec({ type: "fetchPool", area: s.area, ingredient: s.ingredient });
+const recipeRecommendation = (
+  state: RecipeRecommendation,
+  event: WizardEvent,
+  exec: Exec,
+) =>
+  match<WizardEvent, WizardState>(event)
+    .with({ type: "LIKE" }, () => {
+      exec({
+        type: "persistEntry",
+        entry: makeEntryDraft(state, true),
+      });
+      return state;
     })
-    .with({ kind: "FetchingDetail" }, (s) => {
-      exec({ type: "fetchDetail", id: s.chosenMealId });
-    });
-};
+    .with({ type: "DISLIKE" }, () => {
+      exec({
+        type: "persistEntry",
+        entry: makeEntryDraft(state, false),
+      });
+      return state;
+    })
+    .with({ type: "NEW_IDEA" }, () => {
+      const recipe = selectRecipe(state.pool, state.shownIds);
+      if (recipe.isErr()) {
+        return {
+          kind: "Failure",
+          area: state.area,
+          ingredient: state.ingredient,
+          cause: recipe.error,
+        };
+      }
+      exec({ type: "fetchDetail", id: recipe.value.id });
+      return {
+        kind: "FetchingDetail",
+        area: state.area,
+        ingredient: state.ingredient,
+        chosenMealId: recipe.value.id,
+        pool: state.pool,
+        shownIds: new Set<MealId>([...state.shownIds, recipe.value.id]),
+      };
+    })
+    .with({ type: "START_OVER" }, () => ({
+      kind: "CuisineSelection",
+    }))
+    .otherwise(() => state);
 
-export const reducer: EffectReducer<WizardState, WizardEvent, WizardEffect> = (
+export const failure = (state: Failure, event: WizardEvent): WizardState =>
+  match<WizardEvent, WizardState>(event)
+    .with({ type: "START_OVER" }, () => ({ kind: "CuisineSelection" }))
+    .with({ type: "RETRY" }, () => ({
+      kind: "IngredientSelection",
+      area: state.area,
+      ingredient: state.ingredient,
+    }))
+    .otherwise(() => state);
+
+export const wizardReducer: EffectReducer<WizardState, WizardEvent, WizardEffect> = (
   state,
   event,
   exec,
 ): WizardState => {
-  const nextState = transition(state, event);
-  if (nextState.kind !== state.kind) runEntryEffects(nextState, exec);
-  return nextState;
+  return match(state)
+    .with({ kind: "CuisineSelection" }, (s) => cuisineSelection(s, event))
+    .with({ kind: "IngredientSelection" }, (s) => ingredientSelection(s, event, exec))
+    .with({ kind: "FetchingPool" }, (s) => fetchingPool(s, event, exec))
+    .with({ kind: "FetchingDetail" }, (s) => fetchingDetail(s, event))
+    .with({ kind: "RecipeRecommendation" }, (s) => recipeRecommendation(s, event, exec))
+    .with({ kind: "Failure" }, (s) => failure(s, event))
+    .exhaustive();
 };
