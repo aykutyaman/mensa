@@ -4,7 +4,6 @@ import type { WizardEvent } from "./events";
 import type { WizardEffect } from "./effects";
 import { filterByMainIngredient, lookupById } from "../api";
 import { upsertHistoryEntry } from "../utils/storage/history";
-import { HISTORY_KEY } from "../utils/constants";
 
 export const wizardEffectMap: EffectsMap<WizardState, WizardEvent, WizardEffect> = {
   fetchDetail: (_state, effect, dispatch) => {
