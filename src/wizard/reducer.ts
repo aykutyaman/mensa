@@ -1,5 +1,9 @@
 import { match } from "ts-pattern";
-import { type EffectReducer, type EffectReducerExec } from "use-effect-reducer";
+import {
+  type EffectReducer,
+  type EffectReducerExec,
+  type InitialEffectStateGetter,
+} from "use-effect-reducer";
 import type { WizardEvent } from "./events";
 import type {
   IngredientSelection,
@@ -40,6 +44,9 @@ const cuisineSelection = (state: CuisineSelection, event: WizardEvent): WizardSt
       kind: "CuisineSelection",
       area: e.area,
     }))
+    .with({ type: "UNPICK_AREA" }, () => ({
+      kind: "CuisineSelection",
+    }))
     .otherwise(() => state);
 
 const ingredientSelection = (
@@ -52,6 +59,14 @@ const ingredientSelection = (
       kind: "IngredientSelection",
       area: state.area,
       ingredient: e.ingredient,
+    }))
+    .with({ type: "UNPICK_INGREDIENT" }, () => ({
+      kind: "IngredientSelection",
+      area: state.area,
+    }))
+    .with({ type: "BACK" }, () => ({
+      kind: "CuisineSelection",
+      area: state.area,
     }))
     .with({ type: "RECOMMEND" }, () => {
       if (state.ingredient === undefined) return state;
@@ -188,4 +203,12 @@ export const wizardReducer: EffectReducer<WizardState, WizardEvent, WizardEffect
     .with({ kind: "RecipeRecommendation" }, (s) => recipeRecommendation(s, event, exec))
     .with({ kind: "Failure" }, (s) => failure(s, event))
     .exhaustive();
+};
+
+export const getInitialWizardState: InitialEffectStateGetter<
+  WizardState,
+  WizardEvent,
+  WizardEffect
+> = () => {
+  return { kind: "CuisineSelection" };
 };
