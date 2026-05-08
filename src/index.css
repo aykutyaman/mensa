@@ -27,8 +27,10 @@
     --color-gray:        #6B7280;
     --color-gray-soft:   #F1F2F4;
     --color-warn:        #E0A93B;
+    --color-warn-ink: #7A5713;
     --color-warn-soft:   #FFF6E0;
     --color-bad:         #E04A4A;
+    --color-bad-ink:  #8A1F1F;
     --color-bad-soft:    #FFE5E5;
 
     /* Surfaces / borders */
@@ -46,6 +48,8 @@
   /* Fonts */
     --font-sans:  'Poppins', -apple-system, system-ui, sans-serif;
     --font-mono:  'IBM Plex Mono', ui-monospace, monospace;
+
+ --animate-shimmer: shimmer 1.4s linear infinite;
 }
 
 body {
@@ -53,3 +57,8 @@ body {
     color: var(--color-ink);
     background: white;
 }
+
+@keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
