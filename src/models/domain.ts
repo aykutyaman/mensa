@@ -101,18 +101,20 @@ export type RawMealDetail = z.infer<typeof RawMealDetail>;
 
 //-------------------- DOMAIN (Clean Shapes) ------------------
 
-export type Cuisine = {
-  area: Area;
-  country: Country;
-};
+export const Cuisine = z.object({
+  area: Area,
+  country: Country,
+});
+export type Cuisine = z.infer<typeof Cuisine>;
 
-export type Ingredient = {
-  id: string;
-  name: string;
-  description: string | null;
-  image: string | null;
-  type: string | null;
-};
+export const Ingredient = z.object({
+  id: z.string(),
+  name: IngredientName,
+  description: z.string().nullable(),
+  image: z.string().nullable(),
+  type: z.string().nullable(),
+});
+export type Ingredient = z.infer<typeof Ingredient>;
 
 export type Meal = {
   id: string;
