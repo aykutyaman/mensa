@@ -29,14 +29,14 @@ export const RawIngredient = z.object({
 });
 export type RawIngredient = z.infer<typeof RawIngredient>;
 
-export const RawMeal = z.intersection(
-  z.object({
-    idMeal: MealId,
-    strMeal: z.string(),
-    strMealThumb: z.string(),
-  }),
-  RawCuisine,
-);
+export const RawMeal = z.object({
+  idMeal: MealId,
+  strMeal: z.string(),
+  strMealThumb: z.string(),
+  strArea: Area.nullable(), // the endpoint returns some nullable raw meal (for i=eggs)
+  strCountry: Country,
+});
+
 export type RawMeal = z.infer<typeof RawMeal>;
 
 export const RawMealDetail = z.object({
@@ -120,7 +120,7 @@ export type Meal = {
   id: string;
   title: string;
   image: string;
-  area: string;
+  area: string | null;
   country: string;
 };
 

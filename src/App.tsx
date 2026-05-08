@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import { CatalogProvider, useCatalog } from "./catalog";
+import { CatalogProvider } from "./catalog";
 import { WizardLayout } from "./ui/WizardLayout";
 import { match } from "ts-pattern";
 import WizardComponent from "./wizard/Wizard";

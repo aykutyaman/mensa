@@ -42,8 +42,12 @@ const loading = (state: Loading, event: CatalogEvent) =>
   match<CatalogEvent, CatalogState>(event)
     .with({ type: "LOADED_OK" }, (e) => ({
       kind: "Ready",
-      areas: e.areas,
-      ingredients: e.ingredients,
+      areas: e.areas
+        .slice()
+        .sort((a, b) => a.area.localeCompare(b.area, undefined, { sensitivity: "base" })),
+      ingredients: e.ingredients
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })),
     }))
     .with({ type: "LOADED_ERR" }, (e) => ({
       kind: "Failure",
