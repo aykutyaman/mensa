@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useId, useReducer, useRef } from "react";
 import { comboboxReducer, getComboboxInitialState } from "./reducer";
 import { Icon } from "../Icon";
 
@@ -18,6 +18,8 @@ export const Combobox = <T,>({
   const [state, dispatch] = useReducer(comboboxReducer, getComboboxInitialState());
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const listboxId = useId();
 
   const filteredItems = items.filter((item) =>
     itemToString(item).toLowerCase().includes(state.inputValue.toLowerCase()),
@@ -39,9 +41,7 @@ export const Combobox = <T,>({
   }, [state.kind]);
 
   useEffect(() => {
-    if (selectedItem) {
-      dispatch({ type: "INPUT_SYNCED_FROM_PROP", label: itemToString(selectedItem) });
-    }
+    dispatch({ type: "INPUT_SYNCED_FROM_PROP", label: itemToString(selectedItem) });
   }, [selectedItem, dispatch, itemToString]);
 
   const commit = (item: T) => {
@@ -60,10 +60,35 @@ export const Combobox = <T,>({
         <input
           type="text"
           role="combobox"
+          aria-controls={listboxId}
+          autoComplete="off"
+          autoCorrect="off" // Safari/iOS text munging
+          spellCheck={false} // red squiggles under cuisine names
           placeholder="Pick a cuisine"
           value={state.inputValue}
           onClick={() => {
             dispatch({ type: "INPUT_CLICKED" });
+          }}
+          onKeyDown={(e) => {
+            // TODO: refactor with match
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              dispatch({ type: "KEY_ARROW_DOWN", listLength: filteredItems.length });
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              dispatch({ type: "KEY_ARROW_UP", listLength: filteredItems.length });
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              if (state.kind === "OpenHighlighted") {
+                commit(filteredItems[state.highlightedIndex]);
+              } else if (state.kind === "OpenNoHighlight") {
+                dispatch({ type: "INPUT_CLICKED" });
+              }
+            } else if (e.key === "Tab") {
+              dispatch({ type: "KEY_TAB" });
+            } else if (e.key === "Escape") {
+              dispatch({ type: "KEY_ESCAPE" });
+            }
           }}
           className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-border rounded-lg text-ink-2 placeholder:text-ink-4 focus-visible:outline-none focus-visible:shadow-focus transition"
           onChange={(e) => {
@@ -75,14 +100,30 @@ export const Combobox = <T,>({
         <ul
           role="listbox"
           className="mt-1.5 bg-white border border-border rounded-lg shadow-sm py-1"
+          id={listboxId}
         >
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, i) => {
             const itemS = itemToString(item);
+            const isHighlighted =
+              state.kind === "OpenHighlighted" && state.highlightedIndex === i;
+            const isSelected = item === selectedItem;
+
+            const classes = [
+              "px-3 py-2 text-sm cursor-pointer",
+              isHighlighted ? "bg-coral-soft text-ink-2" : "text-ink-2",
+              isSelected && "font-semibold",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
             return (
               <li
                 role="option"
                 aria-selected="false"
-                className="px-3 py-2 text-sm text-ink-2 cursor-pointer hover:bg-coral-soft"
+                className={classes}
+                onMouseOver={() => {
+                  dispatch({ type: "OPTION_HOVERED", index: i });
+                }}
                 onClick={() => {
                   commit(item);
                 }}
