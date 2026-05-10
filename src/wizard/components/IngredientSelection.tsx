@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { useCatalog } from "../../catalog";
 import { ProgressBar } from "../../ui/ProgressBar";
-import Combobox from "../../ui/Combobox";
+import Combobox from "../../ui/Combobox/index";
 import { useWizard } from "../context";
 import { Button } from "../../ui/Button";
 import StepFooter from "./StepFooter";
