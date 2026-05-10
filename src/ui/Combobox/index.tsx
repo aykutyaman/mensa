@@ -7,6 +7,9 @@ type ComboboxProps<T> = {
   itemToString: (item: T | null) => string;
   onSelectedItemChange: (changes: { selectedItem: T | null }) => void;
   selectedItem: T | null;
+  maxVisibleItems?: number;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 };
 
 export const Combobox = <T,>({
@@ -14,16 +17,35 @@ export const Combobox = <T,>({
   itemToString,
   onSelectedItemChange,
   selectedItem,
+  maxVisibleItems,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
 }: ComboboxProps<T>) => {
   const [state, dispatch] = useReducer(comboboxReducer, getComboboxInitialState());
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
 
-  const listboxId = useId();
+  const id = useId();
+
+  const listboxId = `${id}-listbox`;
+  const optionId = (i: number) => `${id}-option-${i}`;
+
+  const ITEM_HEIGHT_PX = 36;
+  const maxHeightPx = (maxVisibleItems ?? 8) * ITEM_HEIGHT_PX;
 
   const filteredItems = items.filter((item) =>
     itemToString(item).toLowerCase().includes(state.inputValue.toLowerCase()),
   );
+
+  const highlightedIndex =
+    state.kind === "OpenHighlighted" ? state.highlightedIndex : null;
+
+  useEffect(() => {
+    if (highlightedIndex) {
+      itemRefs.current[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+    }
+  }, [highlightedIndex]);
 
   useEffect(() => {
     if (state.kind === "Closed") return;
@@ -61,6 +83,16 @@ export const Combobox = <T,>({
           type="text"
           role="combobox"
           aria-controls={listboxId}
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          aria-expanded={state.kind !== "Closed"}
+          aria-activedescendant={
+            state.kind === "OpenHighlighted"
+              ? optionId(state.highlightedIndex)
+              : undefined
+          }
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
           autoComplete="off"
           autoCorrect="off" // Safari/iOS text munging
           spellCheck={false} // red squiggles under cuisine names
@@ -99,7 +131,8 @@ export const Combobox = <T,>({
       {state.kind !== "Closed" && filteredItems.length > 0 && (
         <ul
           role="listbox"
-          className="mt-1.5 bg-white border border-border rounded-lg shadow-sm py-1"
+          className="mt-1.5 bg-white border border-border rounded-lg shadow-sm py-1 overflow-y-auto"
+          style={{ maxHeight: maxHeightPx }}
           id={listboxId}
         >
           {filteredItems.map((item, i) => {
@@ -115,12 +148,18 @@ export const Combobox = <T,>({
             ]
               .filter(Boolean)
               .join(" ");
+            const itemId = optionId(i);
 
             return (
               <li
+                id={itemId}
+                key={itemId}
                 role="option"
-                aria-selected="false"
+                aria-selected={isSelected}
                 className={classes}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
                 onMouseOver={() => {
                   dispatch({ type: "OPTION_HOVERED", index: i });
                 }}

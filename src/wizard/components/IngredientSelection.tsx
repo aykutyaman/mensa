@@ -19,7 +19,7 @@ export const IngredientSelection = ({ state }: Props) => {
   return (
     <div>
       <ProgressBar step={2} total={2} label="Ingredient" />
-      <h2 className="text-2xl font-medium my-4">
+      <h2 className="text-2xl font-medium my-4" id="ingredient-heading">
         What is the <span className="text-coral">main ingredient?</span>
       </h2>
       <p>Type to search.</p>
@@ -29,6 +29,7 @@ export const IngredientSelection = ({ state }: Props) => {
             items={ingredients}
             itemToString={(item) => (item ? item.name : "")}
             selectedItem={ingredients.find((i) => i.name === state.ingredient) ?? null}
+            aria-labelledby="ingredient-heading"
             onSelectedItemChange={(changes) => {
               if (changes.selectedItem) {
                 wizardDispatch({

@@ -19,7 +19,7 @@ export const CuisineSelection = ({ state }: Props) => {
   return (
     <div>
       <ProgressBar step={1} total={2} label="Cuisine" />
-      <h2 className="text-2xl font-medium my-4">
+      <h2 className="text-2xl font-medium my-4" id="cuisine-heading">
         <span className="text-coral">Pick</span> a cuisine
       </h2>
       <p>Type to filter, or scroll the list.</p>
@@ -29,6 +29,7 @@ export const CuisineSelection = ({ state }: Props) => {
             items={areas}
             itemToString={(item) => (item ? item.area : "")}
             selectedItem={areas.find((area) => area.area === state.area) ?? null}
+            aria-labelledby="cuisine-heading"
             onSelectedItemChange={(changes) => {
               if (changes.selectedItem) {
                 wizardDispatch({ type: "PICK_AREA", area: changes.selectedItem.area });

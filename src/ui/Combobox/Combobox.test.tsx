@@ -94,3 +94,22 @@ describe("Combobox · P — prop sync", () => {
   test("P2: re-render with selectedItem 'Italian' → 'Mexican' updates input value to 'Mexican'", () => {});
   test("P3: type without committing, then outside-click — input keeps the typed text (no blur-revert)", () => {});
 });
+
+describe("Combobox · K — keyboard", () => {
+  test("K1: ↓ from closed popup opens it and highlights index 0 ('Italian')", () => {});
+  test("K2: ↓ on last item ('Thai', index 4) wraps highlight to 'Italian' (index 0)", () => {});
+  test("K3: ↑ from closed popup opens it and highlights last index ('Thai', index 4)", () => {});
+  test("K4: ↑ on first item ('Italian', index 0) wraps highlight to 'Thai' (index 4)", () => {});
+  test("K5: Enter on highlighted commits, closes popup, fires onSelectedItemChange once", () => {});
+  test("K6: Enter on OpenNoHighlight closes popup; onSelectedItemChange NOT called (per spec deviation)", () => {});
+  test("K7: Esc closes popup; no commit; input value unchanged; focus stays on input", () => {});
+  test("K8: Esc on closed popup with non-empty input is a no-op", () => {});
+  test("K9: Tab closes popup; no commit", () => {});
+  test("K10: typing a printable character on a closed popup opens it", () => {});
+  test("K-empty: ↓ with empty filtered list ('zzzz') is a no-op — no crash, no commit", () => {});
+});
+
+describe("Combobox · H — highlight behavior", () => {
+  test("H1: opening popup with selectedItem=null shows no auto-highlight", () => {});
+  test("H3: typing in OpenHighlighted resets the highlight (drops to OpenNoHighlight)", () => {});
+});
