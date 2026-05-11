@@ -146,14 +146,26 @@ const recipeRecommendation = (
         type: "persistEntry",
         entry: makeEntryDraft(state, true),
       });
-      return state;
+      return {
+        ...state,
+        shown: {
+          ...state.shown,
+          liked: true,
+        },
+      };
     })
     .with({ type: "DISLIKE" }, () => {
       exec({
         type: "persistEntry",
         entry: makeEntryDraft(state, false),
       });
-      return state;
+      return {
+        ...state,
+        shown: {
+          ...state.shown,
+          liked: false,
+        },
+      };
     })
     .with({ type: "NEW_IDEA" }, () => {
       const recipe = selectRecipe(state.pool, state.shownIds);

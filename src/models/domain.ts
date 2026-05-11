@@ -135,6 +135,7 @@ export type MealDetail = {
   sourceUrl: string | null;
   tags: string[];
   ingredients: { name: string; measure: string }[];
+  liked?: boolean;
 };
 
 export const HistoryEntry = z.object({

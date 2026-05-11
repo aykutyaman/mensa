@@ -10,6 +10,7 @@ type Props = {
 
 export const RecipeRecommendation = ({ state }: Props) => {
   const [_, dispatch] = useWizard();
+
   return (
     <div>
       <RecipeCard

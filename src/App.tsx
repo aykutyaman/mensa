@@ -17,7 +17,9 @@ function App() {
         <WizardLayout active={tab} onTabChange={setTab}>
           {match(tab)
             .with("recommend", () => <WizardComponent />)
-            .with("history", () => <HistoryComponent />)
+            .with("history", () => (
+              <HistoryComponent onCta={() => setTab("recommend")} />
+            ))
             .exhaustive()}
         </WizardLayout>
       </WizardProvider>

@@ -1,6 +1,6 @@
 import { Card } from "./Card";
 
-function Skeleton({
+export function Skeleton({
   className,
   style,
 }: {

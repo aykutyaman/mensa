@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { HistoryEntry } from "../../models/domain";
 import { Badge } from "../../ui/Badge";
-import { Icon } from "../../ui/Icon";
+import { Skeleton } from "../../ui/SkeletonCard";
 import { formatShortDate } from "../../utils/date";
 
 export function HistoryCard({
@@ -12,18 +12,25 @@ export function HistoryCard({
   onClick?: () => void;
 }) {
   const [imageError, setImageError] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const showImage = Boolean(item.image) && !imageError;
 
   return (
     <article className="border border-border rounded-[14px] p-3 bg-white flex flex-col gap-3 transition-[border-color,transform] duration-150 hover:border-black/[0.22] hover:-translate-y-px">
       <div className="relative">
         {showImage ? (
-          <img
-            src={item.image}
-            alt={item.title}
-            onError={() => setImageError(true)}
-            className="w-full h-[140px] object-cover rounded-[10px] border border-border"
-          />
+          <>
+            <img
+              src={item.image}
+              alt={item.title}
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+              className="w-full h-[140px] object-cover rounded-[10px] border border-border"
+            />
+            {!imageLoaded && (
+              <Skeleton className="absolute inset-0 rounded-[10px]" />
+            )}
+          </>
         ) : (
           <div
             className="w-full h-[140px] rounded-[10px] border border-border flex items-center justify-center font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3"

@@ -180,8 +180,71 @@ export const Failure = ({ state }: Props) => {
             }
           />
         ))
-        .with(P.instanceOf(InvalidJSON), (e) => <div>Bad JSON: {e.message}</div>) // TODO: handle
-        .with(P.instanceOf(StorageWriteFailed), (e) => <div>Save failed: {e.key}</div>) // TODO: handle
+        .with(P.instanceOf(InvalidJSON), (e) => (
+          <ErrorState
+            title="Couldn't read the data."
+            body="Something came back malformed. Try again or start over."
+            actions={
+              <>
+                <Button
+                  variant="primary"
+                  icon="refresh"
+                  onClick={() => dispatch({ type: "RETRY" })}
+                >
+                  Retry
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => dispatch({ type: "START_OVER" })}
+                >
+                  Start over
+                </Button>
+              </>
+            }
+            footer={
+              <div className="text-left">
+                <div className="text-xs font-medium text-ink-3 mb-2">Diagnostic</div>
+                <div className="font-mono text-[11.5px] text-ink-4 leading-[1.7] space-y-0.5">
+                  <div>
+                    <span className="text-ink-5">status</span>{" "}
+                    <span className="text-bad">INVALID_JSON</span>
+                  </div>
+                  <div>
+                    <span className="text-ink-5">message</span> {e.message}
+                  </div>
+                </div>
+              </div>
+            }
+          />
+        ))
+        .with(P.instanceOf(StorageWriteFailed), (e) => (
+          <ErrorState
+            title="Couldn't save to your device."
+            body="Storage isn't available right now. Your last choice wasn't recorded."
+            actions={
+              <Button
+                variant="outline"
+                onClick={() => dispatch({ type: "START_OVER" })}
+              >
+                Start over
+              </Button>
+            }
+            footer={
+              <div className="text-left">
+                <div className="text-xs font-medium text-ink-3 mb-2">Diagnostic</div>
+                <div className="font-mono text-[11.5px] text-ink-4 leading-[1.7] space-y-0.5">
+                  <div>
+                    <span className="text-ink-5">status</span>{" "}
+                    <span className="text-bad">STORAGE_WRITE_FAILED</span>
+                  </div>
+                  <div>
+                    <span className="text-ink-5">key</span> {e.key}
+                  </div>
+                </div>
+              </div>
+            }
+          />
+        ))
         .exhaustive()}
     </div>
   );

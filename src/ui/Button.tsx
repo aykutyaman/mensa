@@ -17,8 +17,9 @@ const variants: Record<Variant, string> = {
   navy: "bg-ink text-white border-ink hover:bg-[#1A2A45]",
   outline: "bg-white text-ink border-border hover:bg-bg-soft hover:border-black/[0.18]",
   ghost: "bg-transparent text-ink-2 border-transparent hover:bg-gray-soft",
-  like: "bg-teal-soft text-teal-ink border-transparent hover:bg-[#CFEEE3]",
-  dislike: "bg-gray-soft text-ink-2 border-transparent hover:bg-[#E6E7EA]",
+  like: "bg-teal-soft text-teal-ink border-transparent hover:bg-[#CFEEE3] aria-pressed:bg-teal-ink aria-pressed:text-white",
+  dislike:
+    "bg-gray-soft text-ink-2 border-transparent hover:bg-[#E6E7EA] aria-pressed:bg-ink aria-pressed:text-white",
 };
 
 const sizes: Record<Size, string> = {

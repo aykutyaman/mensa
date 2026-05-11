@@ -24,7 +24,7 @@ function renderCombobox(overrides: Partial<Props> = {}) {
 }
 
 describe("Combobox — live filtering", () => {
-  test("F1: typing 'ia' filters to ['Italian', 'Indian'] in order", async () => {
+  test("typing 'ia' filters to ['Italian', 'Indian'] in order", async () => {
     const { user } = renderCombobox();
     const input = screen.getByRole("combobox");
 
@@ -36,7 +36,7 @@ describe("Combobox — live filtering", () => {
     expect(options[1]).toHaveTextContent("Indian");
   });
 
-  test("F2: case-insensitive — typing 'IA' matches the same options as F1", async () => {
+  test("case-insensitive — typing 'IA' matches the same options", async () => {
     const { user } = renderCombobox();
     const input = screen.getByRole("combobox");
 
@@ -45,7 +45,7 @@ describe("Combobox — live filtering", () => {
     const options = screen.getAllByRole("option");
     expect(options).toHaveLength(2);
   });
-  test("F3: typing 'zzzz' matches nothing — no role='option' rendered", async () => {
+  test("typing 'zzzz' matches nothing — no role='option' rendered", async () => {
     const { user } = renderCombobox();
     const input = screen.getByRole("combobox");
 
@@ -55,7 +55,7 @@ describe("Combobox — live filtering", () => {
 
     expect(options.length).toBe(0);
   });
-  test("F4: typing then clearing the input restores the full 5-item list", async () => {
+  test("typing then clearing the input restores the full 5-item list", async () => {
     const { user } = renderCombobox();
     const input = screen.getByRole("combobox");
 
@@ -67,14 +67,14 @@ describe("Combobox — live filtering", () => {
   });
 });
 
-describe("Combobox · R — initial render", () => {
-  test("R1: mount with selectedItem=null — input empty, listbox absent", () => {
+describe("Combobox — initial render", () => {
+  test("mount with selectedItem=null — input empty, listbox absent", () => {
     renderCombobox({ selectedItem: null });
 
     expect(screen.getByRole("combobox")).toHaveValue("");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
-  test("R2: mount with selectedItem='Italian' — input value is 'Italian'", () => {
+  test("mount with selectedItem='Italian' — input value is 'Italian'", () => {
     renderCombobox({ selectedItem: "Italian" });
 
     expect(screen.getByRole("combobox")).toHaveValue("Italian");
@@ -82,34 +82,99 @@ describe("Combobox · R — initial render", () => {
   });
 });
 
-describe("Combobox · M — mouse interactions", () => {
-  test("M1: clicking an option fires onSelectedItemChange with the picked item, closes the popup, sets input value to the label", () => {});
-  test("M2: clicking outside the combobox root closes the popup, no commit", () => {});
-  test("M3: clicking a closed input opens the popup", () => {});
-  test("M4: clicking an open input closes the popup (toggle)", () => {});
+describe("Combobox — mouse interactions", () => {
+  test("clicking outside the combobox root closes the popup, no commit", async () => {
+    const { user, onSelectedItemChange } = renderCombobox();
+    const input = screen.getByRole("combobox");
+
+    await user.type(input, "it");
+
+    const options1 = screen.getAllByRole("option");
+    expect(options1.length).toBe(1);
+
+    await user.click(document.body);
+
+    const options2 = screen.queryAllByRole("option");
+    expect(options2.length).toBe(0);
+
+    expect(onSelectedItemChange).not.toHaveBeenCalled();
+  });
 });
 
-describe("Combobox · P — prop sync", () => {
-  test("P1: re-render with selectedItem null → 'Italian' updates input value to 'Italian'", () => {});
-  test("P2: re-render with selectedItem 'Italian' → 'Mexican' updates input value to 'Mexican'", () => {});
-  test("P3: type without committing, then outside-click — input keeps the typed text (no blur-revert)", () => {});
+describe("Combobox — prop sync", () => {
+  test("re-render with selectedItem null → 'Italian' updates input value to 'Italian'", () => {
+    const { rerender } = renderCombobox({ selectedItem: null });
+    const input = screen.getByRole("combobox");
+
+    expect(input).not.toHaveValue();
+
+    rerender(
+      <Combobox
+        items={items}
+        itemToString={itemToString}
+        onSelectedItemChange={() => {}}
+        selectedItem={"Italian"}
+      />,
+    );
+
+    expect(input).toHaveValue("Italian");
+  });
 });
 
-describe("Combobox · K — keyboard", () => {
-  test("K1: ↓ from closed popup opens it and highlights index 0 ('Italian')", () => {});
-  test("K2: ↓ on last item ('Thai', index 4) wraps highlight to 'Italian' (index 0)", () => {});
-  test("K3: ↑ from closed popup opens it and highlights last index ('Thai', index 4)", () => {});
-  test("K4: ↑ on first item ('Italian', index 0) wraps highlight to 'Thai' (index 4)", () => {});
-  test("K5: Enter on highlighted commits, closes popup, fires onSelectedItemChange once", () => {});
-  test("K6: Enter on OpenNoHighlight closes popup; onSelectedItemChange NOT called (per spec deviation)", () => {});
-  test("K7: Esc closes popup; no commit; input value unchanged; focus stays on input", () => {});
-  test("K8: Esc on closed popup with non-empty input is a no-op", () => {});
-  test("K9: Tab closes popup; no commit", () => {});
-  test("K10: typing a printable character on a closed popup opens it", () => {});
-  test("K-empty: ↓ with empty filtered list ('zzzz') is a no-op — no crash, no commit", () => {});
-});
+describe("Combobox — keyboard", () => {
+  test("↓ from closed popup opens it and highlights index 0 ('Italian')", async () => {
+    const { user } = renderCombobox();
 
-describe("Combobox · H — highlight behavior", () => {
-  test("H1: opening popup with selectedItem=null shows no auto-highlight", () => {});
-  test("H3: typing in OpenHighlighted resets the highlight (drops to OpenNoHighlight)", () => {});
+    const input = screen.getByRole("combobox");
+
+    input.focus();
+
+    await user.keyboard("{ArrowDown}");
+
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    const firstOption = screen.getByRole("option", { name: "Italian" });
+    expect(input).toHaveAttribute("aria-activedescendant", firstOption.id);
+  });
+  test("Enter on highlighted commits, closes popup, fires onSelectedItemChange once", async () => {
+    const { user, onSelectedItemChange } = renderCombobox();
+    const input = screen.getByRole("combobox");
+
+    input.focus();
+
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Enter}");
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    expect(onSelectedItemChange).toHaveBeenCalledWith({ selectedItem: "Indian" });
+  });
+  test("Esc closes popup; no commit; input value unchanged; focus stays on input", async () => {
+    const { user, onSelectedItemChange } = renderCombobox();
+    const input = screen.getByRole("combobox");
+
+    input.focus();
+    await user.type(input, "it");
+
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    expect(input.getAttribute("value")).toBe("it");
+    expect(onSelectedItemChange).not.toHaveBeenCalled();
+    expect(input).toHaveFocus();
+  });
+  test("↓ with empty filtered list ('zzzz') is a no-op — no crash, no commit", async () => {
+    const { user, onSelectedItemChange } = renderCombobox();
+    const input = screen.getByRole("combobox");
+
+    await user.type(input, "zzz");
+    await user.keyboard("{ArrowDown}");
+
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    expect(onSelectedItemChange).not.toHaveBeenCalled();
+  });
 });

@@ -4,7 +4,7 @@ import { getInitialHistoryState, historyReducer } from "./reducer";
 import { historyEffectMap } from "./effect-map";
 import { HistoryGrid } from "./components/HistoryGrid";
 
-export const HistoryComponent = () => {
+export const HistoryComponent = ({ onCta }: { onCta?: () => void }) => {
   const [state] = useEffectReducer(
     historyReducer,
     getInitialHistoryState,
@@ -14,7 +14,9 @@ export const HistoryComponent = () => {
   return (
     <div>
       {match(state)
-        .with({ kind: "Ready" }, ({ entries }) => <HistoryGrid entries={entries} />)
+        .with({ kind: "Ready" }, ({ entries }) => (
+          <HistoryGrid entries={entries} onCta={onCta} />
+        ))
         .with({ kind: "Idle" }, () => <div>Loading</div>)
         .with({ kind: "Failure" }, () => <div>Failure</div>)
         .otherwise(() => null)}

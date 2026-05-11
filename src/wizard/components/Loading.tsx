@@ -1,9 +1,7 @@
+import { SkeletonCard } from "../../ui/SkeletonCard";
+
 export const Loading = () => {
-  return (
-    <div>
-      <h1>Welcome to Loading!</h1>
-    </div>
-  );
+  return <SkeletonCard />;
 };
 
 export default Loading;

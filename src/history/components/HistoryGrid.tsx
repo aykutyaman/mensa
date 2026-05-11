@@ -4,9 +4,10 @@ import { HistoryEmpty } from "./HistoryEmpty";
 
 type HistoryGridProps = {
   entries: History;
+  onCta?: () => void;
 };
 
-export const HistoryGrid = ({ entries }: HistoryGridProps) => {
+export const HistoryGrid = ({ entries, onCta }: HistoryGridProps) => {
   const isEmpty = entries.length === 0;
   return (
     <div>
@@ -16,7 +17,7 @@ export const HistoryGrid = ({ entries }: HistoryGridProps) => {
       <p>Everything you have recommended, kept locally on this device.</p>
       {isEmpty ? (
         <div className="mt-6">
-          <HistoryEmpty />
+          <HistoryEmpty onCta={onCta} />
         </div>
       ) : (
         <div className="mt-5 grid grid-cols-2 gap-3.5">
