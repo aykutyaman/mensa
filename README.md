@@ -23,6 +23,21 @@ npm run typecheck   # type-check without emitting
 npm run lint        # eslint
 ```
 
+### Try these combinations
+
+TheMealDB's catalog is sparse — many area + ingredient pairs return zero recipes. Combinations verified to return multiple meals (so the *New idea* button actually rotates):
+
+| Cuisine  | Ingredient | Pool size | Example                  |
+|----------|------------|-----------|--------------------------|
+| Spanish  | Chorizo    | 15        | Chicken & chorizo rice pot |
+| Italian  | Olive Oil  | 14        | Chicken Alfredo Primavera |
+| Thai     | Garlic     | 7         | Drunken noodles (pad kee mao) |
+| Japanese | Soy Sauce  | 6         | Chicken Karaage          |
+| British  | Beef       | 5         | Beef and Mustard Pie     |
+| Mexican  | Avocado    | 3         | Cajun spiced fish tacos  |
+
+Empty intersections (e.g. *Italian + Pasta*, *Indian + Chicken*) route to the `Failure` state with `cause: NoMatchingRecipes` — also worth trying to see the empty-pool UI.
+
 ## Project Structure
 
 ```
